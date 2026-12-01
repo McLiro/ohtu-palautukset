@@ -19,6 +19,7 @@ class Kayttoliittyma:
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
             Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote)
         }
+        self._edellinen_komento = None
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -64,8 +65,17 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        self._komennot[komento].suorita()
-        self._kumoa_painike["state"] = constants.NORMAL
+        if komento == Komento.KUMOA:
+            self._edellinen_komento.kumoa()
+            self._edellinen_komento = None
+        else:
+            self._komennot[komento].suorita()
+            self._edellinen_komento = self._komennot[komento]
+
+        if self._edellinen_komento is None:
+            self._kumoa_painike["state"] = constants.DISABLED
+        else:
+            self._kumoa_painike["state"] = constants.NORMAL
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
@@ -75,26 +85,32 @@ class Kayttoliittyma:
         self._syote_kentta.delete(0, constants.END)
         self._arvo_var.set(self._sovelluslogiikka.arvo())
 
-class Summa:
+
+class Komennot:
     def __init__(self, sovelluslogiikka, syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._syote = syote
 
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._arvo_ennen_suoritusta)
+
+    def _muista_arvo(self):
+        self._arvo_ennen_suoritusta = self._sovelluslogiikka.arvo()
+
+
+class Summa(Komennot):
     def suorita(self):
+        self._muista_arvo()
         self._sovelluslogiikka.plus(int(self._syote()))
 
-class Erotus:
-    def __init__(self, sovelluslogiikka, syote):
-        self._sovelluslogiikka = sovelluslogiikka
-        self._syote = syote
 
+class Erotus(Komennot):
     def suorita(self):
+        self._muista_arvo()
         self._sovelluslogiikka.miinus(int(self._syote()))
 
-class Nollaus:
-    def __init__(self, sovelluslogiikka, syote):
-        self._sovelluslogiikka = sovelluslogiikka
-        self._syote = syote
 
+class Nollaus(Komennot):
     def suorita(self):
+        self._muista_arvo()
         self._sovelluslogiikka.nollaa()
