@@ -4,7 +4,7 @@ Library    Process
 Suite Setup    Start Web App
 Suite Teardown    Stop Web App
 Test Setup    Open Game
-Test Teardown    Close Browser
+Test Teardown    Close And Restart Web App
 
 *** Variables ***
 ${BASE_URL}    http://127.0.0.1:5000
@@ -133,11 +133,24 @@ Start Web App
     ${python}=    Evaluate    sys.executable    modules=sys
     ${process}=    Start Process    ${python}    src/web.py    cwd=${CURDIR}${/}..    stdout=${OUTPUT DIR}${/}web-server.log
     Set Suite Variable    ${WEB_PROCESS}    ${process}
+    Wait Until Keyword Succeeds    30 sec    500 ms    Web App Is Ready    ${python}
+
+Web App Is Ready
+    [Arguments]    ${python}
+    ${result}=    Run Process    ${python}    -c    import urllib.request as r;r.urlopen('http://127.0.0.1:5000/').read()
+    Should Be Equal As Integers    ${result.rc}    0
 
 Stop Web App
     Terminate Process    ${WEB_PROCESS}
+    Wait For Process    ${WEB_PROCESS}
+
+Close And Restart Web App
+    Close Browser
+    Stop Web App
+    Start Web App
 
 Open Game
+    Set Browser Timeout    30 seconds
     New Browser    chromium
     New Page    about:blank
     Wait Until Keyword Succeeds    30 sec    500 ms    Go To    ${BASE_URL}
