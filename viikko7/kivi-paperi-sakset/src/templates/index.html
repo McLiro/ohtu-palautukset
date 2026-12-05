@@ -23,7 +23,7 @@
         {% if game %}
             <h2>{{ game.name }}</h2>
             {% if game.finished %}
-                {% if game.score.ekan_pisteet == 5 %}
+                {% if game.score.ekan_pisteet > game.score.tokan_pisteet %}
                     <p>Peli päättyi. Ensimmäinen pelaaja voitti!</p>
                 {% else %}
                     <p>Peli päättyi. Toinen pelaaja voitti!</p>

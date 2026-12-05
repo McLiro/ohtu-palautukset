@@ -69,7 +69,8 @@ class KPSPeli(ABC):
 
     @property
     def peli_ohi(self):
-        return self._tuomari.ekan_pisteet >= 5 or self._tuomari.tokan_pisteet >= 5
+        return ((self._tuomari.ekan_pisteet >= 3 and self._tuomari.ekan_pisteet - self._tuomari.tokan_pisteet >= 2)
+            or (self._tuomari.tokan_pisteet >= 3 and self._tuomari.tokan_pisteet - self._tuomari.ekan_pisteet >= 2))
 
     @abstractmethod
     def _toisen_pelaajan_siirto(self):
