@@ -46,34 +46,84 @@ AI Round Shows The Computer Move
     Should Contain    ${game}    Ensimmäinen pelaaja: k
     Should Match Regexp    ${game}    (?s).*Toinen pelaaja: [kps].*
 
-Game Ends When A Player Wins Five Rounds
+Game Ends When The First Player Wins Three Rounds With A Two-Point Lead
     [Tags]    browser
     Select Options By    id=mode    value    pvp
     Click    button[type="submit"]
 
-    FOR    ${index}    IN RANGE    5
-        Click    css=input[name="second_move"][value="s"]
-        Click    css=button[name="first_move"][value="k"]
-    END
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
 
     ${game}=    Get Text    css=main
-    Should Contain    ${game}    Ensimmäinen pelaaja: 5
+    Should Contain    ${game}    Ensimmäinen pelaaja: 2
+    Should Not Contain    ${game}    Peli päättyi.
+    ${moves}=    Get Element Count    css=button[name="first_move"]
+    Should Be Equal As Integers    ${moves}    3
+
+    Click    css=input[name="second_move"][value="k"]
+    Click    css=button[name="first_move"][value="s"]
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
+
+    ${game}=    Get Text    css=main
+    Should Contain    ${game}    Ensimmäinen pelaaja: 3
+    Should Contain    ${game}    Toinen pelaaja: 1
     Should Contain    ${game}    Peli päättyi. Ensimmäinen pelaaja voitti!
     ${moves}=    Get Element Count    css=button[name="first_move"]
     Should Be Equal As Integers    ${moves}    0
 
-Game Ends When The Second Player Wins Five Rounds
+Game Does Not End At Three Wins Without A Two-Point Lead
     [Tags]    browser
     Select Options By    id=mode    value    pvp
     Click    button[type="submit"]
 
-    FOR    ${index}    IN RANGE    5
+    FOR    ${index}    IN RANGE    2
+        Click    css=input[name="second_move"][value="s"]
+        Click    css=button[name="first_move"][value="k"]
+    END
+    Click    css=input[name="second_move"][value="k"]
+    Click    css=button[name="first_move"][value="s"]
+    Click    css=input[name="second_move"][value="k"]
+    Click    css=button[name="first_move"][value="s"]
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
+
+    ${game}=    Get Text    css=main
+    Should Contain    ${game}    Ensimmäinen pelaaja: 3
+    Should Contain    ${game}    Toinen pelaaja: 2
+    Should Not Contain    ${game}    Peli päättyi.
+    ${moves}=    Get Element Count    css=button[name="first_move"]
+    Should Be Equal As Integers    ${moves}    3
+
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
+
+    ${game}=    Get Text    css=main
+    Should Contain    ${game}    Ensimmäinen pelaaja: 4
+    Should Contain    ${game}    Toinen pelaaja: 2
+    Should Contain    ${game}    Peli päättyi. Ensimmäinen pelaaja voitti!
+    ${moves}=    Get Element Count    css=button[name="first_move"]
+    Should Be Equal As Integers    ${moves}    0
+
+Game Ends When The Second Player Wins Three Rounds With A Two-Point Lead
+    [Tags]    browser
+    Select Options By    id=mode    value    pvp
+    Click    button[type="submit"]
+
+    FOR    ${index}    IN RANGE    2
         Click    css=input[name="second_move"][value="k"]
         Click    css=button[name="first_move"][value="s"]
     END
+    Click    css=input[name="second_move"][value="s"]
+    Click    css=button[name="first_move"][value="k"]
+    Click    css=input[name="second_move"][value="k"]
+    Click    css=button[name="first_move"][value="s"]
 
     ${game}=    Get Text    css=main
-    Should Contain    ${game}    Toinen pelaaja: 5
+    Should Contain    ${game}    Ensimmäinen pelaaja: 1
+    Should Contain    ${game}    Toinen pelaaja: 3
     Should Contain    ${game}    Peli päättyi. Toinen pelaaja voitti!
     ${moves}=    Get Element Count    css=button[name="first_move"]
     Should Be Equal As Integers    ${moves}    0
