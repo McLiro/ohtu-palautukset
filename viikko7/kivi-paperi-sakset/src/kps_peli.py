@@ -4,16 +4,19 @@ from tuomari import Tuomari
 
 
 class KPSPeli(ABC):
+    def __init__(self):
+        self._tuomari = Tuomari()
+
     def pelaa(self):
-        tuomari = Tuomari()
+        self._tuomari = Tuomari()
 
         ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
         tokan_siirto = self._toisen_pelaajan_siirto()
         self._tulosta_toinen_siirto(tokan_siirto)
 
         while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
-            tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
-            print(tuomari)
+            self.kirjaa_kierros(ekan_siirto, tokan_siirto)
+            print(self._tuomari)
 
             ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
             tokan_siirto = self._toisen_pelaajan_siirto()
@@ -21,7 +24,39 @@ class KPSPeli(ABC):
             self._siirron_jalkeen(ekan_siirto)
 
         print("Kiitos!")
-        print(tuomari)
+        print(self._tuomari)
+
+    def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if not self._onko_ok_siirto(ekan_siirto):
+            raise ValueError("Virheellinen ensimmäisen pelaajan siirto.")
+
+        if tokan_siirto is None:
+            tokan_siirto = self._toisen_pelaajan_siirto()
+
+        if not self._onko_ok_siirto(tokan_siirto):
+            raise ValueError("Virheellinen toisen pelaajan siirto.")
+
+        self.kirjaa_kierros(ekan_siirto, tokan_siirto)
+        self._siirron_jalkeen(ekan_siirto)
+
+        return {
+            "ekan_siirto": ekan_siirto,
+            "tokan_siirto": tokan_siirto,
+            "pelitilanne": self.pelitilanne(),
+        }
+
+    def kirjaa_kierros(self, ekan_siirto, tokan_siirto):
+        if not self._onko_ok_siirto(ekan_siirto) or not self._onko_ok_siirto(tokan_siirto):
+            raise ValueError("Virheellinen siirto.")
+
+        self._tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+
+    def pelitilanne(self):
+        return {
+            "ekan_pisteet": self._tuomari.ekan_pisteet,
+            "tokan_pisteet": self._tuomari.tokan_pisteet,
+            "tasapelit": self._tuomari.tasapelit,
+        }
 
     @abstractmethod
     def _toisen_pelaajan_siirto(self):
@@ -40,6 +75,7 @@ class KPSPeli(ABC):
 
 class KPSPeliTekoaly(KPSPeli):
     def __init__(self, tekoaly):
+        super().__init__()
         self._tekoaly = tekoaly
 
     def _toisen_pelaajan_siirto(self):

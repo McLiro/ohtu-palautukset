@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+</head>
+<body>
+    <main>
+        <h1>Kivi, paperi, sakset</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% if game %}
+            <h2>{{ game.name }}</h2>
+            <form action="{{ url_for('play') }}" method="post">
+                <fieldset>
+                    <legend>Ensimmäisen pelaajan siirto</legend>
+                    <button type="submit" name="first_move" value="k">Kivi</button>
+                    <button type="submit" name="first_move" value="p">Paperi</button>
+                    <button type="submit" name="first_move" value="s">Sakset</button>
+                </fieldset>
+
+                {% if game.mode == "pvp" %}
+                    <fieldset>
+                        <legend>Toisen pelaajan siirto</legend>
+                        <label><input type="radio" name="second_move" value="k" required> Kivi</label>
+                        <label><input type="radio" name="second_move" value="p" required> Paperi</label>
+                        <label><input type="radio" name="second_move" value="s" required> Sakset</label>
+                    </fieldset>
+                {% endif %}
+            </form>
+
+            <h2>Pelitilanne</h2>
+            <p>Ensimmäinen pelaaja: {{ game.score.ekan_pisteet }}</p>
+            <p>Toinen pelaaja: {{ game.score.tokan_pisteet }}</p>
+            <p>Tasapelit: {{ game.score.tasapelit }}</p>
+
+            {% if result %}
+                <h2>Viimeisin kierros</h2>
+                <p>Ensimmäinen pelaaja: {{ result.ekan_siirto }}</p>
+                <p>Toinen pelaaja: {{ result.tokan_siirto }}</p>
+            {% endif %}
+
+            <form action="{{ url_for('reset') }}" method="post">
+                <button type="submit">Uusi peli</button>
+            </form>
+        {% else %}
+            <form action="{{ url_for('start') }}" method="post">
+                <label for="mode">Pelimuoto</label>
+                <select id="mode" name="mode" required>
+                    <option value="pvp">Kaksi pelaajaa</option>
+                    <option value="ai">Tekoaly</option>
+                    <option value="improved">Parempi tekoaly</option>
+                </select>
+                <button type="submit">Aloita peli</button>
+            </form>
+        {% endif %}
+    </main>
+</body>
+</html>
