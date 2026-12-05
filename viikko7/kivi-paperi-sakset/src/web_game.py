@@ -58,6 +58,7 @@ def game_status(game_id):
         "mode": active_game.mode,
         "name": active_game.name,
         "score": active_game.game.pelitilanne(),
+        "finished": active_game.game.peli_ohi,
     }
 
 

@@ -18,6 +18,9 @@ class KPSPeli(ABC):
             self.kirjaa_kierros(ekan_siirto, tokan_siirto)
             print(self._tuomari)
 
+            if self.peli_ohi:
+                break
+
             ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
             tokan_siirto = self._toisen_pelaajan_siirto()
             self._tulosta_toinen_siirto(tokan_siirto)
@@ -27,6 +30,9 @@ class KPSPeli(ABC):
         print(self._tuomari)
 
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if self.peli_ohi:
+            raise ValueError("Peli on jo päättynyt.")
+
         if not self._onko_ok_siirto(ekan_siirto):
             raise ValueError("Virheellinen ensimmäisen pelaajan siirto.")
 
@@ -46,6 +52,9 @@ class KPSPeli(ABC):
         }
 
     def kirjaa_kierros(self, ekan_siirto, tokan_siirto):
+        if self.peli_ohi:
+            raise ValueError("Peli on jo päättynyt.")
+
         if not self._onko_ok_siirto(ekan_siirto) or not self._onko_ok_siirto(tokan_siirto):
             raise ValueError("Virheellinen siirto.")
 
@@ -57,6 +66,10 @@ class KPSPeli(ABC):
             "tokan_pisteet": self._tuomari.tokan_pisteet,
             "tasapelit": self._tuomari.tasapelit,
         }
+
+    @property
+    def peli_ohi(self):
+        return self._tuomari.ekan_pisteet >= 5 or self._tuomari.tokan_pisteet >= 5
 
     @abstractmethod
     def _toisen_pelaajan_siirto(self):

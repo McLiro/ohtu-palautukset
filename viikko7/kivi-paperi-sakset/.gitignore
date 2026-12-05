@@ -21,3 +21,5 @@ results/
 # Editorit ja käyttöjärjestelmä
 .vscode
 .DS_Store
+
+web-server.log

@@ -21,23 +21,31 @@
 
         {% if game %}
             <h2>{{ game.name }}</h2>
-            <form action="{{ url_for('play') }}" method="post">
-                <fieldset>
-                    <legend>Ensimmäisen pelaajan siirto</legend>
-                    <button type="submit" name="first_move" value="k">Kivi</button>
-                    <button type="submit" name="first_move" value="p">Paperi</button>
-                    <button type="submit" name="first_move" value="s">Sakset</button>
-                </fieldset>
-
-                {% if game.mode == "pvp" %}
-                    <fieldset>
-                        <legend>Toisen pelaajan siirto</legend>
-                        <label><input type="radio" name="second_move" value="k" required> Kivi</label>
-                        <label><input type="radio" name="second_move" value="p" required> Paperi</label>
-                        <label><input type="radio" name="second_move" value="s" required> Sakset</label>
-                    </fieldset>
+            {% if game.finished %}
+                {% if game.score.ekan_pisteet == 5 %}
+                    <p>Peli päättyi. Ensimmäinen pelaaja voitti!</p>
+                {% else %}
+                    <p>Peli päättyi. Toinen pelaaja voitti!</p>
                 {% endif %}
-            </form>
+            {% else %}
+                <form action="{{ url_for('play') }}" method="post">
+                    <fieldset>
+                        <legend>Ensimmäisen pelaajan siirto</legend>
+                        <button type="submit" name="first_move" value="k">Kivi</button>
+                        <button type="submit" name="first_move" value="p">Paperi</button>
+                        <button type="submit" name="first_move" value="s">Sakset</button>
+                    </fieldset>
+
+                    {% if game.mode == "pvp" %}
+                        <fieldset>
+                            <legend>Toisen pelaajan siirto</legend>
+                            <label><input type="radio" name="second_move" value="k" required> Kivi</label>
+                            <label><input type="radio" name="second_move" value="p" required> Paperi</label>
+                            <label><input type="radio" name="second_move" value="s" required> Sakset</label>
+                        </fieldset>
+                    {% endif %}
+                </form>
+            {% endif %}
 
             <h2>Pelitilanne</h2>
             <p>Ensimmäinen pelaaja: {{ game.score.ekan_pisteet }}</p>
