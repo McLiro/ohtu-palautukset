@@ -23,3 +23,4 @@ results/
 .DS_Store
 
 web-server.log
+.playwright-mcp
